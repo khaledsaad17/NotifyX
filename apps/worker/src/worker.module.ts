@@ -1,16 +1,34 @@
 import { Module } from '@nestjs/common';
-import { WorkerController } from './worker.controller.js';
 import { WorkerService } from './worker.service.js';
 import { BullModule } from '@nestjs/bullmq';
+import { DatabaseModule } from '@app/database';
+import { EmailProcessor } from './processors/email.processor.js';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { EMAIL_QUEUE } from '@app/contracts';
+import { SmtpEmailProvider } from './providers/smtp.provider.js';
+import { EMAIL_PROVIDER } from './providers/email-provider.interface.js';
 
 @Module({
   imports: [
-    BullModule.forRoot({
-      connection: { host: 'localhost', port: 6379 },
+    DatabaseModule,
+    ConfigModule.forRoot({ isGlobal: true }),
+    BullModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        connection: {
+          host: config.get<string>('REDIS_HOST', '127.0.0.1'),
+          port: Number(config.get<string>('REDIS_PORT', '6379')),
+          maxRetriesPerRequest: null,
+        },
+      }),
     }),
-    BullModule.registerQueue({ name: 'email-queue' }),
+    BullModule.registerQueue({ name: EMAIL_QUEUE }),
   ],
-  controllers: [WorkerController],
-  providers: [WorkerService],
+  providers: [
+    WorkerService,
+    EmailProcessor,
+    SmtpEmailProvider,
+    { provide: EMAIL_PROVIDER, useExisting: SmtpEmailProvider },
+  ],
 })
 export class WorkerModule {}

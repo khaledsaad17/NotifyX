@@ -3,7 +3,7 @@ import { WorkerModule } from './worker.module.js';
 
 async function bootstrap() {
   const app = await NestFactory.createApplicationContext(WorkerModule);
+  app.enableShutdownHooks();
   console.log('NotifyX Worker initialized');
-  
 }
 await bootstrap();
