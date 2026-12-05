@@ -4,4 +4,5 @@ export interface EmailJobPayload {
   to: string;
   templateKey: string;
   variables: Record<string, string>;
+
 }

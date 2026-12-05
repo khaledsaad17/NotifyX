@@ -20,9 +20,7 @@ export class ApiKeyGuard implements CanActivate {
     console.log('this is api key from can active');
     console.log(apiKey);
 
-    if (typeof apiKey !== 'string' || !/^[a-f0-9]{64}$/.test(apiKey)) {
-      console.log('khaled');
-      
+    if (typeof apiKey !== 'string' || !/^[a-f0-9]{64}$/.test(apiKey)) {      
       throw new UnauthorizedException('Invalid API key');
     }
 

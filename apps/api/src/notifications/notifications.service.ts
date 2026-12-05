@@ -30,22 +30,17 @@ export class NotificationsService {
     if (!idempotencyKey || !/^[a-zA-Z0-9_-]{8,160}$/.test(idempotencyKey)) {
       throw new BadRequestException('Invalid Idempotency-Key');
     }
+
     // 2. Validate Welcome Template Variables
     const vars = dto.variables;
-    if (
-      Object.keys(vars).length !== 1 ||
-      typeof vars.name !== 'string' ||
-      vars.name.trim().length === 0 ||
-      vars.name.length > 120
-    ) {
-      throw new BadRequestException('Welcome template requires a valid name');
-    }
 
     const emailData = {
       to: dto.to.trim().toLowerCase(),
       templateKey: dto.templateKey,
       variables: {
         name: vars.name.trim(),
+        resetUrl: vars.resetUrl,
+        expiresInMinutes: vars.expiresInMinutes,
       },
     };
 
@@ -102,7 +97,7 @@ export class NotificationsService {
             attempts: 3,
             backoff: {
               type: 'exponential',
-              delay: 1000,
+              delay: 5000,
             },
             removeOnComplete: true,
             removeOnFail: true,
@@ -136,6 +131,7 @@ export class NotificationsService {
     };
   }
 
+  // this fun to get status of notification
   async getStatus(projectId: string, id: string) {
     const notification = await this.prisma.notification.findFirst({
       where: {
@@ -145,6 +141,7 @@ export class NotificationsService {
       select: {
         id: true,
         status: true,
+        lastErrorCode: true,
         attemptCount: true,
         createdAt: true,
         sentAt: true,

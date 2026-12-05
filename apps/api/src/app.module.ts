@@ -2,11 +2,11 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { BullModule } from '@nestjs/bullmq';
-import { TestingModule } from './testing/testing.module.js';
 import { DatabaseModule } from '@app/database';
 import { ApiKeyModule } from './api-key/api-key.module.js';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { NotificationsModule } from './notifications/notifications.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -27,7 +27,7 @@ import { NotificationsModule } from './notifications/notifications.module.js';
     NotificationsModule,
     ApiKeyModule,
     DatabaseModule,
-    TestingModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

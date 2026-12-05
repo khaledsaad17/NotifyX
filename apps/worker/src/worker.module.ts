@@ -7,6 +7,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EMAIL_QUEUE } from '@app/contracts';
 import { SmtpEmailProvider } from './providers/smtp.provider.js';
 import { EMAIL_PROVIDER } from './providers/email-provider.interface.js';
+import { ResendEmailProvider } from './providers/resend.provider.js';
 
 @Module({
   imports: [
@@ -28,7 +29,8 @@ import { EMAIL_PROVIDER } from './providers/email-provider.interface.js';
     WorkerService,
     EmailProcessor,
     SmtpEmailProvider,
-    { provide: EMAIL_PROVIDER, useExisting: SmtpEmailProvider },
+    // { provide: EMAIL_PROVIDER, useExisting: SmtpEmailProvider },
+    { provide: EMAIL_PROVIDER, useClass: ResendEmailProvider },
   ],
 })
 export class WorkerModule {}

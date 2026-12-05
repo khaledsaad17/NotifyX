@@ -5,7 +5,7 @@ export class SendEmailDto {
   @MaxLength(254)
   to!: string;
 
-  @IsIn(['welcome'])
+  @IsIn(['welcome','forget-password'])
   templateKey!: string;
 
   @IsObject()

@@ -24,6 +24,7 @@ export class NotificationsController {
     /**identify notification service */ private readonly notificationsService: NotificationsService,
   ) {}
 
+  
   @Post('emails')
   @HttpCode(HttpStatus.ACCEPTED)
   sendEmail(
